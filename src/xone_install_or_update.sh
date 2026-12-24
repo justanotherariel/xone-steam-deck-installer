@@ -28,6 +28,16 @@ if [[ "$1" == "--debug" ]]; then
     DEBUG="true"
 fi
 
+# restore_readonly: Re-enable steamos-readonly if this script disabled it.
+# Runs on every exit, so a failed install doesn't leave the system writable.
+restore_readonly() {
+    if [ "$KEEP_READ_ONLY" = "true" ]; then
+        sudo steamos-readonly enable
+        KEEP_READ_ONLY="false"
+    fi
+}
+trap restore_readonly EXIT
+
 # compare_semver: Compare two Semantic Versioning (SemVer) strings.
 # Usage: compare_semver <version1> <version2>
 compare_semver() {
@@ -178,7 +188,7 @@ install_xone() {
 
     # Run the xone install script and capture output to check for errors
     local install_output
-    install_output=$(sudo ./install.sh --release 2>&1)
+    install_output=$(sudo ./install.sh 2>&1)
     local install_exit_code=$?
 
     if [[ $DEBUG == "true" ]]; then
@@ -336,11 +346,11 @@ install_pairing_shortcuts() {
     fi
 
     # Download the pairing shortcuts
-    curl -sSfL "https://github.com/SavageCore/xone-steam-deck-installer/releases/latest/download/enable-pairing.desktop" >~/Desktop/enable-pairing.desktop || {
+    curl -sSfL "https://raw.githubusercontent.com/justanotherariel/xone-steam-deck-installer/main/shortcuts/enable-pairing.desktop" >~/Desktop/enable-pairing.desktop || {
         echo "Failed to download enable-pairing.desktop."
     }
 
-    curl -sSfL "https://github.com/SavageCore/xone-steam-deck-installer/releases/latest/download/disable-pairing.desktop" >~/Desktop/disable-pairing.desktop || {
+    curl -sSfL "https://raw.githubusercontent.com/justanotherariel/xone-steam-deck-installer/main/shortcuts/disable-pairing.desktop" >~/Desktop/disable-pairing.desktop || {
         echo "Failed to download disable-pairing.desktop."
     }
 }
@@ -355,7 +365,7 @@ echo ""
 
 # Check if script is up to date
 # Get the latest release tag from GitHub API and remove leading 'v'
-REQUIRED_VERSION=$(curl -sSfL "https://api.github.com/repos/SavageCore/xone-steam-deck-installer/releases/latest" | grep -Po '"tag_name": *"\K.*?(?=")' | sed 's/^v//')
+REQUIRED_VERSION=$(curl -sSfL "https://api.github.com/repos/justanotherariel/xone-steam-deck-installer/releases/latest" | grep -Po '"tag_name": *"\K.*?(?=")' | sed 's/^v//')
 
 # Only compare versions if both are non-empty
 if [[ -n "$SCRIPT_VERSION" ]] && [[ -n "$REQUIRED_VERSION" ]]; then
@@ -369,7 +379,7 @@ if [[ $VERSION_DIFF == -1 ]]; then
     echo ""
 
     # Download the latest version of the script from the release assets
-    curl -sSfL "https://github.com/SavageCore/xone-steam-deck-installer/releases/latest/download/xone_install_or_update.sh" >/tmp/xone_install_or_update.sh || {
+    curl -sSfL "https://github.com/justanotherariel/xone-steam-deck-installer/releases/latest/download/xone_install_or_update.sh" >/tmp/xone_install_or_update.sh || {
         echo "Failed to download the latest version of the script. Aborting..."
         read -n 1 -s -r -p "Press any key to exit"
         exit 1
@@ -429,8 +439,8 @@ fi
 
 # If output of `sudo steamos-readonly status` is "enabled", disable it
 if [ "$(sudo steamos-readonly status)" == "enabled" ]; then
-    sudo steamos-readonly disable
     KEEP_READ_ONLY="true"
+    sudo steamos-readonly disable
 fi
 
 # If pacman-key is not initialised, initialise it
@@ -700,9 +710,7 @@ if [ -f /etc/modules-load.d/xpad.conf ]; then
 fi
 
 # Re enable steamos-readonly if it was enabled before
-if [ $KEEP_READ_ONLY = "true" ]; then
-    sudo steamos-readonly enable
-fi
+restore_readonly
 
 install_pairing_shortcuts
 

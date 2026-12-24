@@ -33,7 +33,7 @@ A fork of [cdleveille's](https://gist.github.com/cdleveille/e84c235c6e8c17042d35
 
 1. Switch to [Desktop mode](https://help.steampowered.com/en/faqs/view/671A-4453-E8D2-323C)
 2. Launch Konsole
-3. Run `wget -O /tmp/bootstrap.sh https://github.com/SavageCore/xone-steam-deck-installer/releases/latest/download/bootstrap.sh && sh /tmp/bootstrap.sh`
+3. Run `wget -O /tmp/bootstrap.sh https://raw.githubusercontent.com/justanotherariel/xone-steam-deck-installer/main/src/bootstrap.sh && sh /tmp/bootstrap.sh`
 
 ⚠️ If you have problems during install please read this [pinned issue](https://github.com/SavageCore/xone-steam-deck-installer/issues/1).
 
@@ -54,7 +54,7 @@ You can enable (1) and disable (0) pairing mode with the included Desktop shortc
 
 1. Switch to [Desktop mode](https://help.steampowered.com/en/faqs/view/671A-4453-E8D2-323C)
 2. Launch Konsole
-3. Run `wget -O /tmp/xone_uninstall.sh https://github.com/SavageCore/xone-steam-deck-installer/raw/refs/heads/main/src/xone_uninstall.sh && sh /tmp/xone_uninstall.sh`
+3. Run `wget -O /tmp/xone_uninstall.sh https://raw.githubusercontent.com/justanotherariel/xone-steam-deck-installer/main/src/xone_uninstall.sh && sh /tmp/xone_uninstall.sh`
 
 # Troubleshooting 🛠️
 
