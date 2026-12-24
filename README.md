@@ -29,6 +29,34 @@ A fork of [cdleveille's](https://gist.github.com/cdleveille/e84c235c6e8c17042d35
 - Return `steamos-readonly` to its previous state after install
 - Allow Xbox 360 controllers by installing [xpad-noone](https://github.com/forkymcforkface/xpad-noone) which removes Xbox One support from the standard Linux `xpad` driver and allows it to coexist with `xone`
 
+# Quick commands 📋
+
+Run these in Konsole (Desktop mode).
+
+**1. Install with full output** (should print `Version: 0.13.4` or newer)
+
+```bash
+curl -fL -o ~/xone_install_or_update.sh https://raw.githubusercontent.com/justanotherariel/xone-steam-deck-installer/main/src/xone_install_or_update.sh && bash ~/xone_install_or_update.sh --debug
+```
+
+**2. If the install fails**
+
+```bash
+dkms status; uname -r; sudo modprobe -v xone_dongle; sudo steamos-readonly status
+```
+
+**3. If the install works but the dongle isn't detected**
+
+```bash
+lsusb | grep -i microsoft; lsmod | grep xone; sudo dmesg | grep -i xone | tail -n 20
+```
+
+**4. If step 2 says read-only is `disabled`**
+
+```bash
+sudo steamos-readonly enable
+```
+
 # Installation ⬇️
 
 1. Switch to [Desktop mode](https://help.steampowered.com/en/faqs/view/671A-4453-E8D2-323C)
