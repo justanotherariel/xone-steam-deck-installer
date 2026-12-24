@@ -3,7 +3,7 @@
 # by SavageCore, forked from cdleveille's original script on Gist.
 #
 # https://github.com/SavageCore/xone-steam-deck-installer
-# Script version 0.13.2
+# Script version 0.13.3
 
 # Set xone local repo location
 XONE_LOCAL_REPO="/home/deck/repos/xone"
@@ -16,7 +16,7 @@ XPAD_NOONE_REMOTE_REPO="https://github.com/forkymcforkface/xpad-noone"
 XPAD_NOONE_VERSION="1.0"
 
 # DO NOT EDIT BELOW THIS LINE
-SCRIPT_VERSION="0.13.2"
+SCRIPT_VERSION="0.13.3"
 KEEP_READ_ONLY="false"
 REDIRECT=">/dev/null 2>&1"
 DEBUG="false"
@@ -299,7 +299,7 @@ install_linux_headers() {
 
     # Headers matching the running kernel are all DKMS needs. Don't "update" them:
     # the repo may already carry headers for a newer kernel than the booted one.
-    if [ -d "/usr/lib/modules/$(uname -r)/build" ]; then
+    if [ -d "/usr/lib/modules/$(uname -r)/build/include" ]; then
         if [[ $DEBUG == "true" ]]; then
             echo "Headers for the running kernel are already installed"
         fi
@@ -328,7 +328,7 @@ install_linux_headers() {
     # A reboot can't fix a headers package that doesn't exist for this kernel
     # (e.g. a SteamOS preview/beta kernel with no matching -headers package yet).
     # Fail fast here instead of letting DKMS fail and loop on the reboot workaround.
-    if [ ! -d "/usr/lib/modules/$(uname -r)/build" ]; then
+    if [ ! -d "/usr/lib/modules/$(uname -r)/build/include" ]; then
         zenity --error --title="Kernel Headers Unavailable" \
             --text="No headers package is available for your running kernel:\n$(uname -r)\n\nThis usually means you're on a SteamOS preview/beta kernel.\nSwitch back to the stable SteamOS update channel, reboot, then re-run this installer."
         exit 1
