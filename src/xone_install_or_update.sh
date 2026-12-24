@@ -297,18 +297,33 @@ install_linux_headers() {
         echo "Using $kernel_headers package" "$REDIRECT"
     fi
 
-    # Are the kernel headers already installed and up-to-date?
-    if pacman -Qs "$kernel_headers" >/dev/null && ! pacman -Qu "$kernel_headers" >/dev/null; then
+    # Headers matching the running kernel are all DKMS needs. Don't "update" them:
+    # the repo may already carry headers for a newer kernel than the booted one.
+    if [ -d "/usr/lib/modules/$(uname -r)/build" ]; then
         if [[ $DEBUG == "true" ]]; then
-            echo "Headers are already installed and up to date"
+            echo "Headers for the running kernel are already installed"
         fi
         return
     fi
 
-    # If the headers are not installed or need updating, install them
+    # Install the headers with exactly the same version as the installed kernel
     echo -e "\e[1mInstalling required kernel headers, this may take a while...\e[0m"
     echo ""
-    eval sudo pacman -Sy "$kernel_headers" --noconfirm >/dev/null
+    local kernel_version repo server
+    kernel_version=$(pacman -Q "$linux" | cut -d ' ' -f 2)
+    sudo pacman -Sy >/dev/null
+    if ! sudo pacman -S "$kernel_headers=$kernel_version" --noconfirm >/dev/null 2>&1; then
+        # The repo index only lists the newest version, but older packages stay on
+        # the server. pacman still verifies the signature of packages from a URL.
+        for repo in $(pacman-conf --repo-list | grep '^jupiter'); do
+            for server in $(pacman-conf --repo="$repo" Server); do
+                echo "Trying $kernel_headers $kernel_version from $repo..."
+                if sudo pacman -U "$server/$kernel_headers-$kernel_version-x86_64.pkg.tar.zst" --noconfirm >/dev/null; then
+                    break 2
+                fi
+            done
+        done
+    fi
 
     # A reboot can't fix a headers package that doesn't exist for this kernel
     # (e.g. a SteamOS preview/beta kernel with no matching -headers package yet).
