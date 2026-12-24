@@ -3,7 +3,7 @@
 # by SavageCore, forked from cdleveille's original script on Gist.
 #
 # https://github.com/SavageCore/xone-steam-deck-installer
-# Script version 0.13.3
+# Script version 0.13.4
 
 # Set xone local repo location
 XONE_LOCAL_REPO="/home/deck/repos/xone"
@@ -16,7 +16,7 @@ XPAD_NOONE_REMOTE_REPO="https://github.com/forkymcforkface/xpad-noone"
 XPAD_NOONE_VERSION="1.0"
 
 # DO NOT EDIT BELOW THIS LINE
-SCRIPT_VERSION="0.13.3"
+SCRIPT_VERSION="0.13.4"
 KEEP_READ_ONLY="false"
 REDIRECT=">/dev/null 2>&1"
 DEBUG="false"
@@ -167,8 +167,15 @@ check_kernel_header_mismatch() {
     return 1
 }
 
+# driver_installed: Is the given DKMS module built and installed for the running kernel?
+# A failed build leaves the module "added", and builds for old kernels stay listed
+# after a SteamOS update, so any "dkms status" output alone is not enough.
+driver_installed() {
+    dkms status "$1" 2>/dev/null | grep -F "$(uname -r)" | grep -q ": installed"
+}
+
 install_xone() {
-    if [ -n "$(dkms status xone)" ]; then
+    if driver_installed xone; then
         if [[ $DEBUG == "true" ]]; then
             echo ""
             echo "xone is already installed"
@@ -227,7 +234,7 @@ uninstall_xone() {
 }
 
 install_xpad_noone() {
-    if [ -n "$(dkms status xpad-noone)" ]; then
+    if driver_installed xpad-noone; then
         if [[ $DEBUG == "true" ]]; then
             echo "xpad-noone is already installed"
         fi
@@ -239,6 +246,7 @@ install_xpad_noone() {
     echo ""
 
     sudo modprobe -r xpad-noone 2>/dev/null || true
+    sudo rm -rf "/usr/src/xpad-noone-$XPAD_NOONE_VERSION"
     eval sudo cp -r "$XPAD_NOONE_LOCAL_REPO" /usr/src/xpad-noone-$XPAD_NOONE_VERSION "$REDIRECT"
 
     # Run dkms install and capture output to check for errors
