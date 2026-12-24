@@ -28,6 +28,16 @@ if [[ "$1" == "--debug" ]]; then
     DEBUG="true"
 fi
 
+# restore_readonly: Re-enable steamos-readonly if this script disabled it.
+# Runs on every exit, so a failed install doesn't leave the system writable.
+restore_readonly() {
+    if [ "$KEEP_READ_ONLY" = "true" ]; then
+        sudo steamos-readonly enable
+        KEEP_READ_ONLY="false"
+    fi
+}
+trap restore_readonly EXIT
+
 # compare_semver: Compare two Semantic Versioning (SemVer) strings.
 # Usage: compare_semver <version1> <version2>
 compare_semver() {
@@ -178,7 +188,7 @@ install_xone() {
 
     # Run the xone install script and capture output to check for errors
     local install_output
-    install_output=$(sudo ./install.sh --release 2>&1)
+    install_output=$(sudo ./install.sh 2>&1)
     local install_exit_code=$?
 
     if [[ $DEBUG == "true" ]]; then
@@ -429,8 +439,8 @@ fi
 
 # If output of `sudo steamos-readonly status` is "enabled", disable it
 if [ "$(sudo steamos-readonly status)" == "enabled" ]; then
-    sudo steamos-readonly disable
     KEEP_READ_ONLY="true"
+    sudo steamos-readonly disable
 fi
 
 # If pacman-key is not initialised, initialise it
@@ -700,9 +710,7 @@ if [ -f /etc/modules-load.d/xpad.conf ]; then
 fi
 
 # Re enable steamos-readonly if it was enabled before
-if [ $KEEP_READ_ONLY = "true" ]; then
-    sudo steamos-readonly enable
-fi
+restore_readonly
 
 install_pairing_shortcuts
 
